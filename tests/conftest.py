@@ -28,3 +28,14 @@ def client(conn):
     app.dependency_overrides[get_conn] = lambda: conn
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def two_conns():
+    with (
+        psycopg.connect(DATABASE_URL) as first,
+        psycopg.connect(DATABASE_URL) as second,
+    ):
+        first.execute(SCHEMA)
+        first.commit()
+        yield first, second

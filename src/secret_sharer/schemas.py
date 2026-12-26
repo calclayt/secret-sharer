@@ -12,3 +12,11 @@ class CreateSecretRequest(BaseModel):
 class CreateSecretResponse(BaseModel):
     token: str
     expires_at: datetime
+
+
+class RevealSecretRequest(BaseModel):
+    token: str = Field(min_length=1, max_length=100)
+
+
+class RevealSecretResponse(BaseModel):
+    secret: str = Field(min_length=1, max_length=10_000)
