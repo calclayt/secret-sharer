@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Secret Sharer</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/create.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Share a secret</h1>
+      <form id="create-form">
+        <label for="secret">Secret</label>
+        <textarea id="secret" rows="6" maxlength="10000" required></textarea>
+        <label for="expires-in">Expires after</label>
+        <select id="expires-in">
+          <option value="1h">1 hour</option>
+          <option value="1d" selected>1 day</option>
+          <option value="7d">7 days</option>
+        </select>
+        <button id="create-button">Create link</button>
+      </form>
+      <section id="result" hidden>
+        <label for="link">This link works once</label>
+        <input id="link" readonly>
+        <button id="copy-button" type="button">Copy link</button>
+      </section>
+      <p id="message" role="alert"></p>
+    </main>
+  </body>
+</html>

@@ -1,6 +1,9 @@
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from secret_sharer.crypto import decrypt, encrypt, generate_token, hash_token
 from secret_sharer.database import DbConn
@@ -12,13 +15,26 @@ from secret_sharer.schemas import (
 )
 from secret_sharer.storage import save_secret, take_secret
 
-app = FastAPI()
+STATIC_DIR = Path(__file__).parent / "static"
 
 EXPIRY = {
     "1h": timedelta(hours=1),
     "1d": timedelta(days=1),
     "7d": timedelta(days=7),
 }
+
+app = FastAPI()
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def create_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/s", include_in_schema=False)
+def reveal_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "reveal.html")
 
 
 @app.get("/health")
