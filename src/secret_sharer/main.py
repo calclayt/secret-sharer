@@ -1,3 +1,4 @@
+import logging
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -14,6 +15,9 @@ from secret_sharer.schemas import (
     RevealSecretResponse,
 )
 from secret_sharer.storage import save_secret, take_secret
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -48,6 +52,7 @@ def create_secret(body: CreateSecretRequest, conn: DbConn) -> CreateSecretRespon
     ciphertext = encrypt(body.secret, token)
     expires_at = datetime.now(UTC) + EXPIRY[body.expires_in]
     save_secret(conn, hash_token(token), ciphertext, expires_at)
+    logger.info("Secret created")
     return CreateSecretResponse(token=token, expires_at=expires_at)
 
 
@@ -55,8 +60,11 @@ def create_secret(body: CreateSecretRequest, conn: DbConn) -> CreateSecretRespon
 def reveal_secret(body: RevealSecretRequest, conn: DbConn) -> RevealSecretResponse:
     ciphertext = take_secret(conn, hash_token(body.token))
     if ciphertext is None:
+        logger.info("Secret reveal failed: not found or expired")
         raise HTTPException(
             status_code=404,
             detail="This secret was already viewed, has expired, or never existed.",
         )
-    return RevealSecretResponse(secret=decrypt(ciphertext, body.token))
+    secret = decrypt(ciphertext, body.token)
+    logger.info("Secret revealed")
+    return RevealSecretResponse(secret=secret)

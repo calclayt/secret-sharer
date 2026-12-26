@@ -25,3 +25,13 @@ def take_secret(conn: Connection, token_hash: bytes) -> bytes | None:
         (token_hash,),
     ).fetchone()
     return row[0] if row else None
+
+
+def delete_expired(conn: Connection) -> int:
+    deleted = conn.execute(
+        """
+        DELETE FROM secrets
+        WHERE expires_at <= now()
+        """
+    ).rowcount
+    return deleted
