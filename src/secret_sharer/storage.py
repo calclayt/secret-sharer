@@ -13,3 +13,15 @@ def save_secret(
         """,
         (token_hash, ciphertext, expires_at),
     )
+
+
+def take_secret(conn: Connection, token_hash: bytes) -> bytes | None:
+    row = conn.execute(
+        """
+        DELETE FROM secrets
+        WHERE token_hash = %s AND expires_at > now()
+        RETURNING ciphertext
+        """,
+        (token_hash,),
+    ).fetchone()
+    return row[0] if row else None
