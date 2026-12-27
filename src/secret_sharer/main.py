@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 STATIC_DIR = Path(__file__).parent / "static"
 
 EXPIRY = {
-    "1h": timedelta(hours=2),
+    "1h": timedelta(hours=1),
     "1d": timedelta(days=1),
     "7d": timedelta(days=7),
 }
