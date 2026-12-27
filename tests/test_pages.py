@@ -15,3 +15,9 @@ def test_create_page_returns_html(client):
 
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
+
+
+def test_create_page_has_content_security_policy(client):
+    response = client.get("/")
+
+    assert "default-src 'self'" in response.headers["Content-Security-Policy"]
