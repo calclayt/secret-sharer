@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from secret_sharer.database import get_conn
-from secret_sharer.main import app
+from secret_sharer.main import app, create_limiter, reveal_limiter
 
 DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
@@ -25,6 +25,8 @@ def conn():
 
 @pytest.fixture
 def client(conn):
+    create_limiter.reset()
+    reveal_limiter.reset()
     app.dependency_overrides[get_conn] = lambda: conn
     yield TestClient(app)
     app.dependency_overrides.clear()
