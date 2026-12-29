@@ -79,6 +79,7 @@ MANIFEST
 # Secrets & Local Config
 # ==========================================
 .env
+.env*
 .env.*
 !.env.example
 *.local
