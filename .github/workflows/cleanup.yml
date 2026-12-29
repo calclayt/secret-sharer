@@ -1,0 +1,19 @@
+name: Delete expired secrets
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - run: uv run --locked --no-dev python -m secret_sharer.cleanup
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

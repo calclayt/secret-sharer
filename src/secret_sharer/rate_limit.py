@@ -1,9 +1,19 @@
+import os
 import time
 from collections import Counter
 from collections.abc import Callable
 from threading import Lock
 
 from fastapi import HTTPException, Request
+
+
+def client_ip(request: Request) -> str:
+    header_name = os.environ.get("CLIENT_IP_HEADER")
+    if header_name:
+        value = request.headers.get(header_name)
+        if value:
+            return value
+    return request.client.host if request.client else "unknown"
 
 
 class RateLimiter:
@@ -31,7 +41,7 @@ class RateLimiter:
             return self._counts[key] <= self.limit
 
     def __call__(self, request: Request) -> None:
-        key = request.client.host if request.client else "unknown"
+        key = client_ip(request)
         if not self.allow(key):
             raise HTTPException(
                 status_code=429,

@@ -31,3 +31,36 @@ def test_create_returns_429_over_limit(client):
 
     assert response.status_code == 429
     assert response.headers["Retry-After"] == str(create_limiter.window_seconds)
+
+
+def test_configured_header_limits_addresses_separately(client, monkeypatch):
+    monkeypatch.setenv("CLIENT_IP_HEADER", "CF-Connecting-IP")
+
+    def create(ip):
+        return client.post(
+            "/api/secrets",
+            json={"secret": "my-password"},
+            headers={"CF-Connecting-IP": ip},
+        )
+
+    for _ in range(create_limiter.limit):
+        assert create("203.0.113.1").status_code == 201
+
+    assert create("203.0.113.1").status_code == 429
+    assert create("203.0.113.2").status_code == 201
+
+
+def test_header_is_ignored_when_not_configured(client, monkeypatch):
+    monkeypatch.delenv("CLIENT_IP_HEADER", raising=False)
+
+    def create(ip):
+        return client.post(
+            "/api/secrets",
+            json={"secret": "my-password"},
+            headers={"CF-Connecting-IP": ip},
+        )
+
+    for i in range(create_limiter.limit):
+        assert create(f"203.0.113.{i}").status_code == 201
+
+    assert create("203.0.113.200").status_code == 429
